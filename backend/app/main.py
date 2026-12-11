@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from harness import suite
 
@@ -15,6 +16,21 @@ app.add_middleware(
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
+)
+
+
+# 页面可读字段：只放摘要、表格与口径台账，禁止把原始结构包甩给页面。
+_EXTRA_UI_KEYS = (
+    "caliber",
+    "caliber_label",
+    "caliber_source",
+    "options",
+    "cold_start_rule",
+    "scenarios",
+    "pair_swap",
+    "flat_zero",
+    "page_consistent",
+    "consistency",
 )
 
 
@@ -28,9 +44,16 @@ def ui_only(payload: dict) -> dict:
         out["table"] = payload["table"]
     if payload.get("report"):
         out["report"] = payload["report"]
+    for key in _EXTRA_UI_KEYS:
+        if key in payload:
+            out[key] = payload[key]
     if "ok" in payload:
         out["ok"] = bool(payload["ok"])
     return out
+
+
+class EdgeCaliberBody(BaseModel):
+    caliber: str
 
 
 @app.get("/api/health")
@@ -63,6 +86,19 @@ def api_duty():
 @app.get("/api/edges")
 def api_edges():
     return ui_only(suite.edges_view())
+
+
+@app.get("/api/edges/caliber")
+def api_edge_caliber():
+    return ui_only(suite.edge_caliber_view())
+
+
+@app.post("/api/edges/caliber")
+def api_set_edge_caliber(body: EdgeCaliberBody):
+    try:
+        return ui_only(suite.set_edge_caliber(body.model_dump()))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.post("/api/dead")

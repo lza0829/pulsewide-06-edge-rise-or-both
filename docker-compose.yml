@@ -14,6 +14,8 @@ services:
       - ./scripts:/app/scripts
       - ./harness:/app/harness
       - ./data/fixtures:/app/data/fixtures
+      # 边沿口径选择落盘在这里：容器重建后冷启动仍读同一套口径
+      - ./data/state:/app/data/state
       - ./policies:/app/policies
 
   web:

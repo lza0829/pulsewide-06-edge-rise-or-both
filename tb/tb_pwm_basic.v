@@ -6,7 +6,8 @@ module tb_pwm_basic;
     reg enable = 0;
     always #5 clk = ~clk;
 
-    wire pwm_p, pwm_n, wrap_out, sticky, a_seen, b_seen, batch_reject;
+    wire pwm_p, pwm_n, wrap_out, sticky, a_seen, b_seen, batch_reject, duty_raw, phase_clear;
+    wire [7:0] a_rise, b_rise;
     wire [7:0] count_out, rise_count;
     wire [3:0] accepted_id;
 
@@ -16,7 +17,10 @@ module tb_pwm_basic;
         .fault_pulse(1'b0), .clear_fault(1'b0),
         .pwm_p(pwm_p), .pwm_n(pwm_n), .count_out(count_out), .wrap_out(wrap_out),
         .rise_count(rise_count), .sticky(sticky), .a_seen(a_seen), .b_seen(b_seen),
-        .accepted_id(accepted_id), .batch_reject(batch_reject)
+        .accepted_id(accepted_id), .batch_reject(batch_reject),
+        .clear_phase(1'b0), .edge_both(1'b0),
+        .duty_raw(duty_raw), .phase_clear(phase_clear),
+        .a_rise(a_rise), .b_rise(b_rise)
     );
 
     integer high_ticks;

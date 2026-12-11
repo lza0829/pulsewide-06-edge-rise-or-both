@@ -27,7 +27,7 @@ const NAV = [
   ["/guide", "入门导读"],
 ];
 
-function Panel({ title, data, err, busy, onRefresh, extra }) {
+function Panel({ title, data, err, busy, onRefresh, extra, rich = false }) {
   return (
     <section className="panel">
       <div className="panel-tools">
@@ -56,6 +56,8 @@ function Panel({ title, data, err, busy, onRefresh, extra }) {
             ))}
         </ol>
       )}
+      {rich && data?.scenarios && <ScenarioCards scenarios={data.scenarios} />}
+      {rich && data?.pair_swap && <PairSwap pair={data.pair_swap} />}
       {typeof data?.report === "string" && data.report && (
         <pre className="memo">{data.report}</pre>
       )}
@@ -80,6 +82,87 @@ function Panel({ title, data, err, busy, onRefresh, extra }) {
         </table>
       )}
     </section>
+  );
+}
+
+const CALIBER_OPTIONS = [
+  ["edge_rise_only", "只计升高", "戳记总数只数 0→1 升高沿，降低沿不计"],
+  ["edge_both", "升降都计", "升高与降低各记一记，总数=升高+降低"],
+];
+
+function ScenarioCards({ scenarios }) {
+  if (!scenarios?.length) return null;
+  return (
+    <div className="scenario-grid">
+      {scenarios.map((s) => (
+        <article key={s.id} className={"scenario" + (s.total === 0 ? " zero" : "")}>
+          <header>
+            <h3>{s.name}</h3>
+            <span className="scenario-total">戳记 {s.total}</span>
+          </header>
+          <p className="scenario-role">{s.role}</p>
+          <p className="scenario-cfg">{s.config}</p>
+          <div className="glyph" aria-label={s.glyph}>
+            {s.glyph.split("").map((ch, i) => (
+              <span key={i} className={ch === "H" ? "hi" : "lo"}>{ch === "H" ? "▔" : "▁"}</span>
+            ))}
+          </div>
+          <dl className="scenario-counts">
+            <div><dt>升高</dt><dd>{s.rises}</dd></div>
+            <div><dt>降低</dt><dd>{s.falls}</dd></div>
+            <div><dt>只计升高</dt><dd>{s.counts_by_caliber.edge_rise_only}</dd></div>
+            <div><dt>升降都计</dt><dd>{s.counts_by_caliber.edge_both}</dd></div>
+          </dl>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function PairSwap({ pair }) {
+  if (!pair?.remap?.length) return null;
+  return (
+    <table className="pair-swap">
+      <thead>
+        <tr>
+          <th>翻面样本</th>
+          <th>只计升高</th>
+          <th>升降都计</th>
+          <th>拨到另一侧后</th>
+        </tr>
+      </thead>
+      <tbody>
+        {pair.remap.map((r) => (
+          <tr key={r.id}>
+            <td>{r.name}</td>
+            <td>{r.rise_only}</td>
+            <td>{r.both}</td>
+            <td>{r.swap_target}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function CaliberBar({ data, onFlip, busy }) {
+  if (!data?.options?.length) return null;
+  return (
+    <div className="caliber-bar">
+      <span className="caliber-now">当前口径：{data.caliber_label}</span>
+      {CALIBER_OPTIONS.map(([id, label, hint]) => (
+        <button
+          key={id}
+          type="button"
+          title={hint}
+          disabled={busy || data.caliber === id}
+          className={data.caliber === id ? "caliber-btn active" : "caliber-btn"}
+          onClick={() => onFlip(id)}
+        >
+          拨到{label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -125,6 +208,41 @@ function Page({ title, path, method = "GET", runLabel }) {
   );
 }
 
+function EdgesPage() {
+  const { data, err, busy, load } = useUi("/api/edges");
+  const [flipBusy, setFlipBusy] = useState(false);
+  const [flipErr, setFlipErr] = useState("");
+  const flip = useCallback(
+    async (caliber) => {
+      setFlipBusy(true);
+      setFlipErr("");
+      try {
+        await api("/api/edges/caliber", {
+          method: "POST",
+          body: JSON.stringify({ caliber }),
+        });
+        await load();
+      } catch (e) {
+        setFlipErr(String(e.message || e));
+      } finally {
+        setFlipBusy(false);
+      }
+    },
+    [load]
+  );
+  return (
+    <Panel
+      title="高低边沿"
+      data={data}
+      err={err || flipErr}
+      busy={busy}
+      onRefresh={load}
+      rich
+      extra={<CaliberBar data={data} onFlip={flip} busy={busy || flipBusy} />}
+    />
+  );
+}
+
 export default function App() {
   return (
     <div className="shell">
@@ -142,7 +260,7 @@ export default function App() {
             <Route path="/" element={<Page title="脉册开场" path="/api/catalog" />} />
             <Route path="/period" element={<Page title="周期刻度" path="/api/period" />} />
             <Route path="/duty" element={<Page title="占空对照" path="/api/duty" method="POST" runLabel="跑占空" />} />
-            <Route path="/edges" element={<Page title="高低边沿" path="/api/edges" />} />
+            <Route path="/edges" element={<EdgesPage />} />
             <Route path="/dead" element={<Page title="死区空隙" path="/api/dead" method="POST" runLabel="跑死区" />} />
             <Route path="/mid" element={<Page title="中途改册" path="/api/mid" method="POST" runLabel="跑改册" />} />
             <Route path="/neighbor" element={<Page title="双路旁听" path="/api/neighbor" method="POST" runLabel="跑旁听" />} />

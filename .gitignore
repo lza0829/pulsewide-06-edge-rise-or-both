@@ -1,0 +1,20 @@
+# 便携工具链（deb 解压前缀；脚本在缺失时回退系统 iverilog/yosys）
+.toolchain/
+
+# 由口径状态生成的头文件（每次仿真/综合前重生成）
+rtl/active_edge.vh
+
+# 前端依赖与构建产物
+frontend/node_modules/
+frontend/dist/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 仿真编译产物（日志与 *_verify.json / acceptance.json 是核验证据，保留）
+data/runs/*.vvp
+
+# 口径原子写临时文件
+data/state/*.tmp

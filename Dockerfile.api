@@ -16,7 +16,7 @@ COPY harness /app/harness
 COPY data/fixtures /app/data/fixtures
 COPY policies /app/policies
 COPY backend/app /app/app
-RUN mkdir -p /app/data/runs && chmod +x /app/scripts/*.sh
+RUN mkdir -p /app/data/runs /app/data/state && chmod +x /app/scripts/*.sh
 
 ENV PYTHONPATH=/app
 EXPOSE 13300

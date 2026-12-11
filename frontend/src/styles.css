@@ -170,3 +170,72 @@ th { color: var(--muted); font-weight: 500; }
   }
   .brandmark { font-size: 1.6rem; letter-spacing: 0.08em; }
 }
+
+/* 高低边沿：口径拨杆、样本卡与翻面台账 */
+.caliber-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: auto;
+}
+.caliber-now {
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin-right: 0.25rem;
+}
+.caliber-btn {
+  font-size: 0.86rem;
+  border-color: rgba(196, 123, 45, 0.45);
+  color: var(--slate);
+}
+.caliber-btn.active {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  color: #8a4f14;
+  font-weight: 600;
+}
+.scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.8rem;
+  margin: 0.9rem 0 0.4rem;
+}
+.scenario {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.7rem 0.75rem 0.6rem;
+  background: rgba(255,255,255,0.55);
+}
+.scenario.zero { border-style: dashed; opacity: 0.85; }
+.scenario header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.scenario h3 { margin: 0; font-size: 0.98rem; color: var(--slate); }
+.scenario-total { font-size: 0.88rem; color: var(--amber); font-weight: 600; }
+.scenario-role { margin: 0.3rem 0 0.15rem; font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+.scenario-cfg { margin: 0 0 0.4rem; font-size: 0.78rem; color: var(--muted); font-family: ui-monospace, monospace; }
+.glyph {
+  display: flex;
+  overflow: hidden;
+  line-height: 1;
+  font-size: 0.62rem;
+  border-radius: 2px;
+}
+.glyph .hi { color: #b4661f; background: rgba(196,123,45,0.18); flex: 1; text-align: center; }
+.glyph .lo { color: rgba(90,102,117,0.55); flex: 1; text-align: center; }
+.scenario-counts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.15rem 0.6rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.82rem;
+}
+.scenario-counts div { display: flex; justify-content: space-between; gap: 0.4rem; }
+.scenario-counts dt { color: var(--muted); margin: 0; }
+.scenario-counts dd { margin: 0; font-variant-numeric: tabular-nums; }
+table.pair-swap { margin-top: 1rem; }
+table.pair-swap td { font-variant-numeric: tabular-nums; }
